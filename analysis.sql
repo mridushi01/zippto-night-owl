@@ -97,3 +97,8 @@ JOIN (SELECT city, sum(net_rev-rider_cost-pack)-any_value(cost) AS actual FROM o
 ORDER BY est_night_profit DESC;
 -- @non_delivered_night
 SELECT status, count(*) AS night_rows_before_launch FROM clean WHERE hour(ts)<4 AND ts<TIMESTAMP '2026-09-28' GROUP BY 1;
+-- @dashboard
+SELECT date_trunc('week',ts)::DATE AS week, city, period, count(*) AS orders, sum(gmv) AS gmv,
+  sum(net_rev-rider_cost-pack) AS cm_before_store,
+  CASE WHEN period='night' THEN any_value(s.cost)/any_value(x.n/7) ELSE 0 END AS store_cost
+FROM o JOIN store_cost s USING(city) CROSS JOIN nights x WHERE post GROUP BY week, city, period ORDER BY week, city, period;
